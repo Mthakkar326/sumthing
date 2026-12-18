@@ -1,10 +1,12 @@
 # Sumthing project document
 
-This document is kept up to date: **every pull request updates section 1 if the current state changed, and adds an entry to section 2.** Section 3 is a backlog of ideas, to be filled in together over time.
+This document is kept up to date: **every pull request updates section 1 if the current state changed, and adds an entry to section 2.** Section 3 is a backlog of ideas, to be filled in together over time. Sections 4 and 5 describe how we test and how we work. Update them whenever the process or tools change.
 
 - [1. Current state](#1-current-state)
 - [2. Changelog](#2-changelog)
 - [3. Backlog of ideas](#3-backlog-of-ideas)
+- [4. Testing process](#4-testing-process)
+- [5. Working setup](#5-working-setup)
 
 ---
 
@@ -154,7 +156,7 @@ Newest first. One entry per pull request or version, with its date and core chan
   - removed the unused, hard-coded `time` value from `SuccessModal`, `GameScreen` and `validateExpression`
   - completed the `useEffect` dependency list in `GameScreen`
 - Replaced Jest, which was never configured, with Vitest.
-- Added this document. Linked it from README and CLAUDE.md.
+- Added this document: current state, changelog, backlog, testing process, working setup. Linked it from README and CLAUDE.md.
 
 ### 2026-12-18 — CLAUDE.md (PR #1)
 - Added `CLAUDE.md` describing the stack, layout, commands, testing status and Vercel deployment for coding sessions.
@@ -180,3 +182,36 @@ To be filled in together. Add each idea as a line with a short note on why it ma
 
 ### Product and game ideas
 - _(empty — to be filled in together)_
+
+---
+
+## 4. Testing process
+
+_Last updated: 2026-12-18._ Every change goes through these steps, in order. ✅ = in place today, 🔜 = agreed but not set up yet.
+
+1. ✅ **Local checks before a PR is opened** (by the Claude Code session): `npm run verify` runs these steps and every one must pass.
+   - lint
+   - unit and component tests with coverage thresholds
+   - production build
+   - Playwright browser tests: real games played on desktop and mobile Chrome, accessibility, no console errors
+
+   For changes you can see, the session also looks at the light and dark screenshots. The PR description lists what was run and the results.
+2. ✅ **CI on GitHub** (`.github/workflows/ci.yml`): on every PR and every push to `main`, it runs lint, unit tests with coverage and the build, and Playwright on Chromium and WebKit (iPhone). The Playwright report is attached to each run.
+3. ✅ **Vercel preview:** Vercel builds a preview deployment for every branch and posts the link on the PR. Today the check is manual (step 5). 🔜 An automated Playwright smoke test against each preview. It needs a Vercel Protection Bypass secret if previews are protected.
+4. 🔜 **Second-agent review:** a second Claude session reviews the PR diff (for example with `/code-review`) before merge, and the authoring session fixes or answers each finding.
+5. ✅ **Milan plays the preview on his phone:** at least one full game on the PR's Vercel preview link.
+6. ✅ **Nothing merges without Milan's yes.** Every merge to `main` deploys to production. Claude sessions open PRs but never merge unless Milan explicitly says so for that PR. 🔜 Branch protection on `main` to require a PR and passing CI.
+
+Known bugs are pinned by `it.fails` tests (section 1, Known issues). They pass while the bug exists. A fix turns them into normal tests.
+
+## 5. Working setup
+
+_Last updated: 2026-12-18._ Short on purpose. Edit it when the setup changes.
+
+- **Milan ↔ Claude Duet:** Milan talks to Claude in the Claude Duet app, in the main chat plus a **"sumthing"** channel for this project. That's where ideas are discussed and work is approved.
+- **Claude Duet → Claude Code:** Claude Duet passes feature ideas and approved work to a **Claude Code cloud session** connected to the GitHub repo `Mthakkar326/sumthing`. That session branches, codes, tests (section 4) and opens PRs, then reports back with links.
+- **GitHub:** the source of truth. `main` is production. Work happens on `claude/*` branches through PRs. The repo is currently **public**.
+- **Vercel:** deploys a preview for every branch and PR, and deploys `main` to production automatically.
+- **Merging:** Milan merges, or tells Claude to merge a specific PR.
+- **Docs:** `CLAUDE.md` holds the rules and commands for coding sessions. This file holds the project state, changelog, backlog, process and setup.
+
