@@ -5,7 +5,7 @@ import { evaluate } from 'mathjs';
  * @param {string} expression - The math expression to validate
  * @param {number[]} numberCards - Array of 5 numbers that must be used
  * @param {number} targetNumber - The target number to match
- * @returns {{ success: boolean, time?: string, error?: string }} Result object
+ * @returns {{ success: boolean, error?: string }} Result object
  */
 export const validateExpression = (expression, numberCards, targetNumber) => {
   // Normalize the expression
@@ -66,7 +66,6 @@ export const validateExpression = (expression, numberCards, targetNumber) => {
   if (result === targetNumber) {
     return {
       success: true,
-      time: '00:00',
     };
   } else {
     return {

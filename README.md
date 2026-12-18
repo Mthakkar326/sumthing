@@ -39,6 +39,16 @@ src/
   utils/        // Expression validation and card shuffling
   assets/       // Logos for light/dark mode
 
+## 🧪 Development
+
+```bash
+npm ci
+npm run dev       # http://localhost:5000
+npm run verify    # lint, unit tests, build, end-to-end tests
+```
+
+Project status, changelog and ideas backlog: [docs/PROJECT.md](docs/PROJECT.md).
+
 ## 👨‍💻 Author
 Built by [Milan Thakkar](https://github.com/Mthakkar326)
 

@@ -24,6 +24,7 @@ const Card = ({ number, onClick, isTarget = false }) => {
         onClick={() => onClick(number)}
         className={`${baseStyles} ${themeStyles}`}
         type="button"
+        data-testid={isTarget ? 'target-card' : 'number-card'}
       >
         {number}
       </button>

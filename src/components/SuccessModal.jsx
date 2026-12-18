@@ -16,7 +16,7 @@ const SUCCESS_MESSAGES = [
     "Sumthing tells me you’ll be back tomorrow!"
   ];
 
-  const SuccessModal = ({ time, onShuffle }) => {
+  const SuccessModal = ({ onShuffle }) => {
     const randomMessage = SUCCESS_MESSAGES[Math.floor(Math.random() * SUCCESS_MESSAGES.length)];
   
     return (
@@ -65,7 +65,6 @@ const SUCCESS_MESSAGES = [
   };
 
 SuccessModal.propTypes = {
-  time: PropTypes.string.isRequired,
   onShuffle: PropTypes.func.isRequired,
 };
 
