@@ -30,7 +30,7 @@ const GameScreen = () => {
     const { numberCards, targetCard } = shuffleDeck();
     setNumberCards(numberCards);
     setTargetCard(targetCard);
-  }, []);
+  }, [setNumberCards, setTargetCard]);
 
   const handleCardClick = (number) => {
     if (isSolved) return;
@@ -181,7 +181,6 @@ const GameScreen = () => {
           {/* Success Modal */}
           {isSolved && (
             <SuccessModal
-              time="00:00"
               onShuffle={handleShuffle}
             />
           )}

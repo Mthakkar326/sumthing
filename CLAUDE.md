@@ -2,6 +2,8 @@
 
 Guidance for coding sessions working in this repository.
 
+**Living document:** [`docs/PROJECT.md`](docs/PROJECT.md) holds the detailed current state, a dated changelog and the engineering backlog. The repo is public: never put future product or game plans in it, because those live in a private doc outside the repo. **Every PR must update it:** section 1 (current state) when anything it describes changes, and section 2 (changelog) with a dated entry listing the PR's core changes. Read its Known issues before changing game logic.
+
 ## What this is
 
 **Sumthing** is a single-page math puzzle game, with no backend. The player gets five number cards and one target card. They must write an expression that uses all five numbers exactly once, with `+ − × ÷` and parentheses, and equals the target. No joining digits together (2 and 3 cannot become 23).
@@ -27,9 +29,11 @@ src/
   App.jsx                  Renders <GameScreen/>
   index.css                Tailwind import + dark variant (the only CSS that is loaded)
   App.css                  Leftover Vite template CSS, not imported anywhere
+  test/setup.js            Vitest setup (jest-dom matchers, cleanup between tests)
+  **/*.test.js(x)          Unit and component tests, next to the code they test
   store/gameStore.js       Zustand store: numberCards, targetCard, expression, isSolved, error + setters
   utils/
-    shuffleDeck.js         Builds the 56-card deck, draws 6, picks 1 as target → { numberCards, targetCard }
+    shuffleDeck.js         buildDeck() makes the 56-card deck; shuffleDeck(rng = Math.random) draws 6 and picks 1 as target → { numberCards, targetCard }
     validateExpression.js  Normalises ×/÷, evaluates with mathjs, checks that the 5 cards are used once each and the result equals the target
     shuffleArray.js        Fisher-Yates copy-shuffle (reorders the cards on screen)
     theme.js               Light/dark toggle saved in localStorage['theme'], falls back to prefers-color-scheme
@@ -43,13 +47,19 @@ src/
     HowToPlayModal.jsx     Rules dialog
     SubmitButton.jsx       Not used by GameScreen at present
   assets/                  Logo SVGs
+tests/
+  e2e/                     Playwright specs; fixtures.js has the console-error guard and Game helpers (seed, solve, click, type)
+  helpers/                 Test-only: seededRandom.js, solver.js (brute-force, exact arithmetic)
+playwright.config.js       Runs e2e against `vite preview` of a production build; BASE_URL overrides the target
+vitest.config.js           jsdom, setup file, coverage thresholds (utils + store ≥ 90% lines)
+.github/workflows/ci.yml   CI on every PR and push to main: lint, coverage, build, Playwright (Chromium + WebKit)
 ```
 
 How the game flows: `GameScreen` calls `shuffleDeck()` on mount and puts the cards in the store. Clicks append to `expression`. Submit runs `validateExpression(expression, numberCards, targetCard)`. On success it sets `isSolved` and shows `SuccessModal`. On failure it sets `error`, which `ErrorToast` shows, and clears the expression. The game rules live in `validateExpression.js` and the deck mix lives in `shuffleDeck.js`. Change those files, not the components, when a rule changes.
 
 ## Commands
 
-Node 20 is what the project has been run on.
+Use Node 24, which CI uses. The test tools need at least Node 22.22 (Vitest 5, jsdom 31), so Node 20 will not work. The next PR pins Node 24 with `engines` and `.nvmrc`.
 
 ```bash
 npm install        # or: npm ci
@@ -57,15 +67,39 @@ npm run dev        # Vite dev server at http://localhost:5000
 npm run build      # Production build to dist/
 npm run preview    # Serve the built dist/ locally
 npm run lint       # ESLint
+npm test           # Vitest unit + component tests
+npm run test:coverage  # Vitest with coverage thresholds
+npm run test:e2e   # Playwright against a production build (builds, then serves on :4173)
+npm run verify     # lint → coverage → build → e2e; must pass before opening a PR
 ```
 
-On 2026-12-18, `npm run build` passed. It warns that the main chunk is about 870 kB, mostly mathjs. `npm run lint` already reported 1 error and 1 warning before this file was added: `time` is unused in `SuccessModal.jsx`, and `GameScreen.jsx` has a `useEffect` dependency warning.
+`npm run build` warns that the main chunk is about 870 kB, mostly mathjs. That warning is known.
 
 ## Testing
 
-**The repo has no tests yet and no `test` script.** `jest`, `@testing-library/react` and `@testing-library/jest-dom` are in devDependencies but nothing is configured: no Jest config, no Babel/JSX transform, no jsdom environment. The intended stack (per `.cursor/rules/technical-stack.mdc`) is Jest + React Testing Library. Because the project is Vite and ESM (`"type": "module"`), **Vitest** (`vitest` + `jsdom`) is the simplest way to make those tests run; RTL works unchanged with it. Whichever runner you pick, add a `"test"` script to `package.json` and put tests next to the code (`*.test.js(x)`). The best first targets are `validateExpression.js` and `shuffleDeck.js`, because they are pure functions.
+- **Vitest + React Testing Library** (jsdom).
+  - Unit tests cover `validateExpression`, `shuffleDeck`, `shuffleArray`, `theme` and the store.
+  - Component tests render `GameScreen` with `shuffleDeck` mocked to a fixed deal.
+  - `validateExpression.property.test.js` plays 200 seeded deals with the test-only solver.
+- **Playwright** (`tests/e2e/`) runs against the production build.
+  - Locally: desktop Chrome and Pixel 7. CI adds iPhone 14 (WebKit).
+  - The `game` fixture seeds `Math.random` with `addInitScript`, so deals repeat, and uses the solver to play real games by clicking or typing.
+  - Every test fails on a console error, a page error or a failed request.
+  - Accessibility: axe, gated on critical and serious violations.
+  - `screenshots for visual review` saves light and dark screenshots to `test-results/`.
+- **Known bugs are pinned with `it.fails`.** These tests pass while the bug exists. When you fix one, remove `.fails` so the test guards the fix. Never delete or skip a failing test to get green.
+- **Determinism:** pass a random source (`shuffleDeck(rng)`) or seed the page. Never add test switches or fake data to app code.
+- **Cloud sessions:** Chromium and Playwright are preinstalled, so `npm run test:e2e` works as is. Don't run `playwright install`. `@playwright/test` is pinned to 1.63.0 to match the preinstalled browser. If you bump it, CI still works, but cloud sessions then need `executablePath: '/opt/pw-browsers/chromium'`. Pass `--trace off` locally unless you are debugging.
 
-Until tests exist, check a change with `npm run lint`, `npm run build`, and a manual playthrough in `npm run dev`.
+### Before opening a PR (definition of done)
+
+1. Write tests for logic changes first. A bug fix starts with a failing test.
+2. Run `npm run verify`. Every step must pass.
+3. For anything visible on screen:
+   - Look at the screenshots from the `screenshots for visual review` test, light and dark, desktop and mobile.
+   - Play at least one full game in the browser. The e2e suite does this; add a spec if the change isn't covered.
+4. Update `docs/PROJECT.md`: section 1 if the current state changed, and a dated section 2 entry.
+5. In the PR description, list what you ran and the results. That list must match the real output.
 
 ## Deployment: Vercel
 
