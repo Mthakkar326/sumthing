@@ -1,5 +1,4 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 
 const Card = ({ number, onClick, isTarget = false }) => {
     const baseStyles = `
@@ -31,10 +30,5 @@ const Card = ({ number, onClick, isTarget = false }) => {
     );
   };
 
-Card.propTypes = {
-  number: PropTypes.number.isRequired,
-  onClick: PropTypes.func.isRequired,
-  isTarget: PropTypes.bool
-};
 
 export default Card;

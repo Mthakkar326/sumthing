@@ -12,7 +12,7 @@ This document is kept up to date: **every pull request updates section 1 if the 
 
 ## 1. Current state
 
-_Last updated: 2026-12-18 (testing and CI PR)._
+_Last updated: 2026-12-18 (hygiene and toolchain PR)._
 
 ### What the game is
 
@@ -36,18 +36,19 @@ Versions are the ones installed from `package-lock.json` as of the date above.
 | Area | Tool | Version |
 |---|---|---|
 | UI | React, React DOM | 19.2.4 |
-| Build and dev server | Vite (+ `@vitejs/plugin-react` 4.x) | 6.4.1 |
-| Styling | Tailwind CSS via `@tailwindcss/vite` (no config file; set up in `src/index.css`) | 4.1.7 |
+| Build and dev server | Vite (+ `@vitejs/plugin-react` 4.x) | 6.4.6 |
+| Styling | Tailwind CSS via `@tailwindcss/vite` (no config file; set up in `src/index.css`) | 4.3.5 |
 | State | Zustand | 5.0.4 |
-| Expression evaluation | mathjs | 14.4.0 |
+| Expression evaluation | mathjs | 14.9.1 |
 | Icons | lucide-react | 0.511.0 |
 | Lint | ESLint 9 flat config, react-hooks and react-refresh plugins | 9.27.0 |
 | Unit and component tests | Vitest + jsdom + React Testing Library + user-event | Vitest 5.1.2 |
 | End-to-end tests | Playwright (`@playwright/test`, pinned) + axe-core | 1.63.0 |
 | CI | GitHub Actions (`.github/workflows/ci.yml`) | — |
+| Runtime | Node (`engines` + `.nvmrc`; used by CI and Vercel) | 24.x |
 | Hosting | Vercel (static Vite build) | — |
 
-CI runs on Node 24. The Node version isn't pinned in the repo yet (the next PR adds `engines` and `.nvmrc`).
+Build tools (Vite, Tailwind, test tools) are all devDependencies. The only runtime dependencies are React, React DOM, Zustand, mathjs and lucide-react.
 
 ### Folder layout
 
@@ -55,7 +56,7 @@ CI runs on Node 24. The Node version isn't pinned in the repo yet (the next PR a
 src/
   main.jsx, App.jsx        Entry point: applies the saved theme, renders GameScreen
   components/              GameScreen (main screen and handlers), Header, Card, ExpressionInput,
-                           ErrorToast, SuccessModal, HowToPlayModal, SubmitButton (unused)
+                           ErrorToast, SuccessModal, HowToPlayModal
   store/gameStore.js       Zustand store: cards, target, expression, solved, error
   utils/                   shuffleDeck (deck and deal), validateExpression (rules),
                            shuffleArray, theme
@@ -75,7 +76,7 @@ The game rules live in `src/utils/validateExpression.js`. The deck mix lives in 
 
 ```bash
 npm ci                    # install
-npm run dev               # dev server on http://localhost:5000
+npm run dev               # dev server on http://localhost:5173 (localhost only; add -- --host for LAN)
 npm run build             # production build to dist/
 npm run preview           # serve dist/ on http://localhost:4173
 npm run lint              # ESLint
@@ -115,17 +116,28 @@ These are tracked by `it.fails` tests unless noted otherwise.
    - function calls like `sqrt(4)`
 2. **The validator rejects some valid answers** because it compares floating-point results exactly. For example, `(24-14)*((6/5)-1)` = 2 is rejected (it evaluates to 1.9999999999999996). Across 500 seeded deals, 1,576 valid solutions were rejected. Every deal still had at least one accepted solution.
 3. **Pasting skips the keyboard filter** in the expression input, which makes issue 1 reachable without typing tricks.
-4. **Security: mathjs 14.4.0 has a high-severity advisory** ("unsafe object property setter"), and user input reaches it. Fix: upgrade to ≥ 15.1.2, or replace `evaluate()` with a small parser that only allows integers, `+ − × ÷` and parentheses. The parser would also fix issues 1 and 2 and shrink the bundle.
-5. **The dev server is exposed to the network.** `vite.config.js` sets `host: '0.0.0.0'` and `allowedHosts: true`, a leftover from Replit. `npm audit` lists 37 issues, all in build and dev tooling apart from mathjs. Both are being addressed in the next PR.
-6. **The bundle is about 867 kB** (256 kB gzipped), mostly mathjs.
+4. **Security: mathjs 14.x (installed 14.9.1) has a high-severity advisory** ("unsafe object property setter"), and user input reaches it. Fix: upgrade to ≥ 15.1.2, or replace `evaluate()` with a small parser that only allows integers, `+ − × ÷` and parentheses. The parser would also fix issues 1 and 2 and shrink the bundle.
+5. **`npm audit` reports 1 issue** (the mathjs advisory above). All tooling advisories were cleared in the hygiene PR.
+6. **The bundle is about 873 kB** (258 kB gzipped), mostly mathjs.
 7. **Accessibility (moderate, not gated):** the page has no `<h1>`, and some content sits outside landmark regions (axe rules `page-has-heading-one` and `region`).
-8. **Dead code and files:** `SubmitButton.jsx`, `App.css`, `src/assets/react.svg`, `public/vite.svg`, the unused `prop-types` checks (React 19 ignores them), the `'backspace'` branch in `GameScreen.handleOperatorClick`, and the leftover `.replit`, `replit.md` and `.cursor/` files. All are scheduled for removal in the next PR.
 
 ---
 
 ## 2. Changelog
 
 Newest first. One entry per pull request or version, with its date and core changes.
+
+### 2026-12-18 — Hygiene and toolchain (PR #3)
+- Pinned Node 24 (`engines` in `package.json`, `.nvmrc`). CI now reads `.nvmrc`.
+- Removed the `server` block from `vite.config.js`. The dev server no longer listens on all network interfaces with every host allowed. It now uses Vite's defaults (localhost:5173).
+- Removed the leftover Replit files (`.replit`, `replit.md`) and the `.cursor/` rules. Claude Code with CLAUDE.md is the only agent setup now.
+- Dependencies:
+  - moved `@tailwindcss/vite` to devDependencies
+  - removed unused `prop-types`, `autoprefixer`, `postcss`
+  - `npm audit fix`: Vite 6.4.6, Tailwind 4.3.5, mathjs 14.9.1
+  - audit issues went from 37 to 1 (mathjs, which needs the major upgrade or the parser rewrite)
+- Removed dead code: `SubmitButton.jsx`, `App.css`, `react.svg`, `vite.svg`, all `propTypes` blocks (React 19 ignores them), and the unreachable `'backspace'` branch in `GameScreen`.
+- No change in behavior. Tests unchanged and passing. Screenshots compared pixel by pixel against the previous build.
 
 ### 2026-12-18 — Testing and CI (PR #2)
 - Added Vitest + React Testing Library unit and component tests, with coverage thresholds for `src/utils` and `src/store`.
@@ -160,7 +172,6 @@ Newest first. One entry per pull request or version, with its date and core chan
 
 Technical work that has been agreed but not done yet. Remove an item when the PR that does it merges. Product and game ideas don't go here (see section 5).
 
-- Hygiene and toolchain PR: pin Node 24, remove the Replit and Cursor files and the dev-server `server` block, sort dependencies, remove dead files, `npm audit fix`.
 - Safe expression evaluation: a parser that allows only integers, `+ − × ÷` and parentheses, with exact arithmetic. Turns the `it.fails` tests green.
 - `vercel.json` security headers (CSP and others) and caching for hashed assets.
 - A Playwright smoke test against each Vercel preview deployment (needs a Protection Bypass secret if previews are protected).

@@ -10,7 +10,7 @@ Guidance for coding sessions working in this repository.
 
 ## Stack
 
-- **React 19**, plain JavaScript (`.jsx`, no TypeScript), runtime prop checks with `prop-types`
+- **React 19**, plain JavaScript (`.jsx`, no TypeScript). No `prop-types`: React 19 ignores them
 - **Vite 6** for the dev server and build (`@vitejs/plugin-react`)
 - **Tailwind CSS v4** through the `@tailwindcss/vite` plugin. There is no `tailwind.config.js`; setup lives in `src/index.css` (`@import "tailwindcss"` plus a class-based `dark` custom variant)
 - **Zustand 5** for game state
@@ -22,13 +22,12 @@ Guidance for coding sessions working in this repository.
 
 ```
 index.html                 Vite entry; favicon, PWA manifest, theme-color links
-vite.config.js             React + Tailwind plugins; dev server on 0.0.0.0:5000, allowedHosts: true
+vite.config.js             React + Tailwind plugins only (Vite defaults: dev server on localhost:5173)
 public/                    Static files served as-is (favicons, icons/, manifest.webmanifest)
 src/
   main.jsx                 Calls applyInitialTheme(), then mounts <App/>
   App.jsx                  Renders <GameScreen/>
   index.css                Tailwind import + dark variant (the only CSS that is loaded)
-  App.css                  Leftover Vite template CSS, not imported anywhere
   test/setup.js            Vitest setup (jest-dom matchers, cleanup between tests)
   **/*.test.js(x)          Unit and component tests, next to the code they test
   store/gameStore.js       Zustand store: numberCards, targetCard, expression, isSolved, error + setters
@@ -45,7 +44,6 @@ src/
     ErrorToast.jsx         Error message that clears itself
     SuccessModal.jsx       Win dialog with a "new game" action
     HowToPlayModal.jsx     Rules dialog
-    SubmitButton.jsx       Not used by GameScreen at present
   assets/                  Logo SVGs
 tests/
   e2e/                     Playwright specs; fixtures.js has the console-error guard and Game helpers (seed, solve, click, type)
@@ -59,11 +57,11 @@ How the game flows: `GameScreen` calls `shuffleDeck()` on mount and puts the car
 
 ## Commands
 
-Use Node 24, which CI uses. The test tools need at least Node 22.22 (Vitest 5, jsdom 31), so Node 20 will not work. The next PR pins Node 24 with `engines` and `.nvmrc`.
+Node 24 is required: `engines` in `package.json` and `.nvmrc`. Vercel and CI both read them. Use `nvm use` locally.
 
 ```bash
 npm install        # or: npm ci
-npm run dev        # Vite dev server at http://localhost:5000
+npm run dev        # Vite dev server at http://localhost:5173 (add `-- --host` to test from a phone on your network)
 npm run build      # Production build to dist/
 npm run preview    # Serve the built dist/ locally
 npm run lint       # ESLint
@@ -111,11 +109,11 @@ Production deploys on **Vercel** as a static Vite site. There is no `vercel.json
 
 Pushes to the production branch deploy to production. Other branches and PRs get preview deployments. The app has one page and no client-side routing, so no SPA rewrites are needed. If routes are added later, add a `vercel.json` rewrite to `/index.html`. The app reads no environment variables. If you add one, it must be prefixed `VITE_` for Vite to expose it to client code, and it must be set in the Vercel project settings.
 
-`.replit` and `replit.md` are left over from running the project on Replit. They are **not** how production is deployed. The 0.0.0.0:5000 / `allowedHosts: true` server settings in `vite.config.js` exist for Replit and affect only the dev server, not the Vercel build.
+Keep the Vite dev server private by default. Don't set `server.host: '0.0.0.0'` or `allowedHosts: true` in `vite.config.js`: npm audit flags network-exposed Vite dev servers as allowing remote code execution.
 
 ## Conventions
 
-These come from `.cursor/rules/`. Follow them:
+Follow these:
 
 - Keep solutions simple. Reuse existing code instead of duplicating it, and don't bring in a new pattern or library when the existing one can do the job.
 - Change only what the task needs. Don't refactor unrelated code.

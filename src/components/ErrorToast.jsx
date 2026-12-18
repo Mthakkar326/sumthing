@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import PropTypes from 'prop-types';
 
 const ErrorToast = ({ message, duration = 2000, onClear }) => {
   const [visible, setVisible] = useState(false);
@@ -30,10 +29,5 @@ const ErrorToast = ({ message, duration = 2000, onClear }) => {
   );
 };
 
-ErrorToast.propTypes = {
-  message: PropTypes.string,
-  duration: PropTypes.number,
-  onClear: PropTypes.func.isRequired,
-};
 
 export default ErrorToast;

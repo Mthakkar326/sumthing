@@ -1,5 +1,4 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 
 const SUCCESS_MESSAGES = [
     "Sumone’s been practicing their math!",
@@ -64,8 +63,5 @@ const SUCCESS_MESSAGES = [
     );
   };
 
-SuccessModal.propTypes = {
-  onShuffle: PropTypes.func.isRequired,
-};
 
 export default SuccessModal; 
