@@ -59,7 +59,7 @@ How the game flows: `GameScreen` calls `shuffleDeck()` on mount and puts the car
 
 ## Commands
 
-Node 20 is what the project has been run on.
+Use Node 24, which CI uses. The test tools need at least Node 22.22 (Vitest 5, jsdom 31), so Node 20 will not work. The next PR pins Node 24 with `engines` and `.nvmrc`.
 
 ```bash
 npm install        # or: npm ci
