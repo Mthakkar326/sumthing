@@ -47,7 +47,7 @@ npm run dev       # http://localhost:5173 (Node 24, see .nvmrc)
 npm run verify    # lint, unit tests, build, end-to-end tests
 ```
 
-Project status, changelog and ideas backlog: [docs/PROJECT.md](docs/PROJECT.md).
+Project status, changelog and engineering backlog: [docs/PROJECT.md](docs/PROJECT.md).
 
 ## 👨‍💻 Author
 Built by [Milan Thakkar](https://github.com/Mthakkar326)

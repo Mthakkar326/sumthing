@@ -2,7 +2,7 @@
 
 Guidance for coding sessions working in this repository.
 
-**Living document:** [`docs/PROJECT.md`](docs/PROJECT.md) holds the detailed current state, a dated changelog and the ideas backlog. **Every PR must update it:** section 1 (current state) when anything it describes changes, and section 2 (changelog) with a dated entry listing the PR's core changes. Read its Known issues before changing game logic.
+**Living document:** [`docs/PROJECT.md`](docs/PROJECT.md) holds the detailed current state, a dated changelog and the engineering backlog. The repo is public: never put future product or game plans in it, because those live in a private doc outside the repo. **Every PR must update it:** section 1 (current state) when anything it describes changes, and section 2 (changelog) with a dated entry listing the PR's core changes. Read its Known issues before changing game logic.
 
 ## What this is
 
