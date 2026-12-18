@@ -1,5 +1,4 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 
 const ExpressionInput = ({ value, onChange }) => {
   const handleKeyDown = (e) => {
@@ -74,9 +73,5 @@ const ExpressionInput = ({ value, onChange }) => {
   );
 };
 
-ExpressionInput.propTypes = {
-  value: PropTypes.string.isRequired,
-  onChange: PropTypes.func.isRequired,
-};
 
 export default ExpressionInput; 

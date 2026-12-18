@@ -39,11 +39,7 @@ const GameScreen = () => {
 
   const handleOperatorClick = (operator) => {
     if (isSolved) return;
-    if (operator === 'backspace') {
-      setExpression(expression.slice(0, -1));
-    } else {
-      appendToExpression(operator);
-    }
+    appendToExpression(operator);
   };
 
   const handleSubmit = () => {

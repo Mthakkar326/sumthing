@@ -43,7 +43,7 @@ src/
 
 ```bash
 npm ci
-npm run dev       # http://localhost:5000
+npm run dev       # http://localhost:5173 (Node 24, see .nvmrc)
 npm run verify    # lint, unit tests, build, end-to-end tests
 ```
 
