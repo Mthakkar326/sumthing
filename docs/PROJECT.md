@@ -1,10 +1,10 @@
 # Sumthing project document
 
-This document is kept up to date: **every pull request updates section 1 if the current state changed, and adds an entry to section 2.** Section 3 is a backlog of ideas, to be filled in together over time. Sections 4 and 5 describe how we test and how we work. Update them whenever the process or tools change.
+This document is kept up to date: **every pull request updates section 1 if the current state changed, and adds an entry to section 2.** Section 3 lists agreed engineering work that isn't done yet. Sections 4 and 5 describe how we test and how we work. Update them whenever the process or tools change.
 
 - [1. Current state](#1-current-state)
 - [2. Changelog](#2-changelog)
-- [3. Backlog of ideas](#3-backlog-of-ideas)
+- [3. Engineering backlog](#3-engineering-backlog)
 - [4. Testing process](#4-testing-process)
 - [5. Working setup](#5-working-setup)
 
@@ -144,7 +144,7 @@ Newest first. One entry per pull request or version, with its date and core chan
   - removed the unused, hard-coded `time` value from `SuccessModal`, `GameScreen` and `validateExpression`
   - completed the `useEffect` dependency list in `GameScreen`
 - Replaced Jest, which was never configured, with Vitest.
-- Added this document: current state, changelog, backlog, testing process, working setup. Linked it from README and CLAUDE.md.
+- Added this document: current state, changelog, engineering backlog, testing process, working setup. Linked it from README and CLAUDE.md.
 
 ### 2026-12-18 — CLAUDE.md (PR #1)
 - Added `CLAUDE.md` describing the stack, layout, commands, testing status and Vercel deployment for coding sessions.
@@ -156,11 +156,10 @@ Newest first. One entry per pull request or version, with its date and core chan
 
 ---
 
-## 3. Backlog of ideas
+## 3. Engineering backlog
 
-To be filled in together. Add each idea as a line with a short note on why it matters. Engineering follow-ups already agreed are listed first, so they aren't lost.
+Technical work that has been agreed but not done yet. Remove an item when the PR that does it merges. Product and game ideas don't go here (see section 5).
 
-### Engineering (agreed, not yet done)
 - Hygiene and toolchain PR: pin Node 24, remove the Replit and Cursor files and the dev-server `server` block, sort dependencies, remove dead files, `npm audit fix`.
 - Safe expression evaluation: a parser that allows only integers, `+ − × ÷` and parentheses, with exact arithmetic. Turns the `it.fails` tests green.
 - `vercel.json` security headers (CSP and others) and caching for hashed assets.
@@ -168,9 +167,6 @@ To be filled in together. Add each idea as a line with a short note on why it ma
 - Dependabot for npm and GitHub Actions, and branch protection on `main` with CI as a required check.
 - Trim CLAUDE.md, and add `.claude/settings.json` with a lint-after-edit hook.
 - Major upgrades: Vite 8, ESLint 10, lucide-react 1.x.
-
-### Product and game ideas
-- _(empty — to be filled in together)_
 
 ---
 
@@ -202,5 +198,6 @@ _Last updated: 2026-12-18._ Short on purpose. Edit it when the setup changes.
 - **GitHub:** the source of truth. `main` is production. Work happens on `claude/*` branches through PRs. The repo is currently **public**.
 - **Vercel:** deploys a preview for every branch and PR, and deploys `main` to production automatically.
 - **Merging:** Milan merges, or tells Claude to merge a specific PR.
-- **Docs:** `CLAUDE.md` holds the rules and commands for coding sessions. This file holds the project state, changelog, backlog, process and setup.
+- **Docs:** `CLAUDE.md` holds the rules and commands for coding sessions. This file holds the project state, changelog, engineering backlog, process and setup.
+- **Product backlog and brainstorming are kept in a private doc outside the repo.** The repo is public, so future product plans don't go in it.
 
